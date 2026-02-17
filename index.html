@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Happy Birthday, Mom! 🎉</title>
+    <!-- Google Fonts for elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 40%, #ffe6f0, #ffd9b0);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* canvas for fireworks – sits behind the card, interactive but non-blocking */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;  /* so clicks go to the card if needed */
+            z-index: 1;
+        }
+
+        /* main birthday card – semi‑transparent, frosted glass effect */
+        .birthday-card {
+            position: relative;
+            z-index: 10;
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 40px 20px 40px 20px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2), 0 0 0 2px rgba(255, 215, 215, 0.5) inset;
+            padding: 2.8rem 2.2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.2s ease;
+        }
+
+        .birthday-card:hover {
+            transform: scale(1.01);
+        }
+
+        /* headline with lovely cursive */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4.2rem;
+            font-weight: 400;
+            color: #b34180;
+            text-shadow: 2px 2px 0 #ffe0f0, 4px 4px 0 rgba(255, 192, 203, 0.4);
+            margin-bottom: 0.25rem;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        /* sub‑headline or decorative */
+        .sub {
+            font-size: 1.4rem;
+            color: #aa4e6c;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            border-bottom: 2px dashed #ffb6c1;
+            display: inline-block;
+            padding-bottom: 0.4rem;
+        }
+
+        /* message paragraphs – warm and readable */
+        .message p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #2d1b2e;
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .message p:first-of-type {
+            margin-top: 0.5rem;
+        }
+
+        .message p:last-of-type {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #a13d63;
+        }
+
+        /* small signature / thank you line */
+        .signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #b34180;
+            margin-top: 1rem;
+            text-align: right;
+            opacity: 0.9;
+            border-top: 1px solid #ffc1cc;
+            padding-top: 0.8rem;
+        }
+
+        /* interactive hint (optional) */
+        .hint {
+            font-size: 0.9rem;
+            color: #88556d;
+            margin-top: 1.8rem;
+            letter-spacing: 1px;
+            font-style: italic;
+            background: rgba(255,220,240,0.5);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        /* responsiveness */
+        @media (max-width: 550px) {
+            .birthday-card {
+                padding: 1.8rem 1.2rem;
+            }
+            h1 {
+                font-size: 3.2rem;
+            }
+            .message p {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+            .signature {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* little sparkle elements (just for fun) */
+        .sparkle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: gold;
+            border-radius: 50%;
+            opacity: 0.5;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for fireworks automation -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- The heartfelt birthday message -->
+    <div class="birthday-card">
+        <h1>Happy Birthday, Mom!</h1>
+        <div class="sub">~ my forever sunshine ~</div>
+
+        <div class="message">
+            <p>You have always loved me with a heart so pure and your constant support has shaped me into who I am today. The way you fill our lives with joy, laughter, and love is something I’ll cherish forever.</p>
+            <p>I pray that Allah grants you happiness, as immense and beautiful as the one you bring into the lives of everyone around you. Everything you do for me never goes unnoticed, and I am eternally grateful for your guidance, your wisdom, and the way you’ve raised me and all my siblings.</p>
+            <p>I promise to always be a good son and to love you with all my heart. May your day be as special as you are, Mom. Thank you for everything.</p>
+        </div>
+
+        <div class="signature">with all my love,<br>your son <br>shakim</div>
+
+        
+    </div>
+
+    <script>
+        (function() {
+            // ----------------------------------- Fireworks engine (lightweight) -----------------------------------
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+
+            // particle collection
+            let particles = [];
+
+            // warm color palette for fireworks
+            const colors = [
+                '#ff4d4d', // red
+                '#ffb84d', // orange
+                '#ffff4d', // yellow
+                '#4dff4d', // green
+                '#4dd2ff', // sky
+                '#d966ff', // purple
+                '#ff66b2', // pink
+                '#ff9980', // coral
+                '#f0e68c'  // khaki gold
+            ];
+
+            // resize canvas to always cover window
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // create an explosion (firework burst) at (x, y)
+            function createExplosion(x, y) {
+                // if coordinates are out of view, pick a random visible spot
+                if (x === undefined || y === undefined || x < 0 || y < 0 || x > width || y > height) {
+                    x = Math.random() * width;
+                    y = Math.random() * height * 0.6 + height * 0.2; // keep in lower 80% but not too low
+                }
+
+                const particleCount = 50 + Math.floor(Math.random() * 50); // 50–100 particles
+                for (let i = 0; i < particleCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 7; // random speed
+                    const vx = Math.cos(angle) * speed * (0.7 + Math.random() * 0.6);
+                    const vy = Math.sin(angle) * speed * (0.7 + Math.random() * 0.6) - 1.5; // slight upward drift
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = 3 + Math.random() * 7; // variable size
+                    const decay = 0.008 + Math.random() * 0.015; // life decay per frame
+                    particles.push({
+                        x, y,
+                        vx, vy,
+                        size,
+                        alpha: 1.0,
+                        life: 1.0,
+                        decay,
+                        color
+                    });
+                }
+            }
+
+            // update all particles: move, apply gravity, fade out, remove dead ones
+            function updateParticles() {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    // move
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    // gravity
+                    p.vy += 0.1;
+                    // fade & life
+                    p.life -= p.decay;
+                    p.alpha = p.life;
+
+                    // remove if dead or out of bounds (below canvas + margin)
+                    if (p.life <= 0 || p.y > height + 100 || p.x < -100 || p.x > width + 100) {
+                        particles.splice(i, 1);
+                    }
+                }
+            }
+
+            // draw all particles on canvas
+            function drawParticles() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                // reset alpha
+                ctx.globalAlpha = 1.0;
+            }
+
+            // animation loop
+            function animate() {
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // ----- automation: random fireworks every 500ms (like a celebration) -----
+            let interval = setInterval(() => {
+                // random x anywhere, random y mostly in upper half to fill the sky
+                const randX = Math.random() * width;
+                const randY = Math.random() * height * 0.6 + 20; // from near top to 60% down
+                createExplosion(randX, randY);
+            }, 500);
+
+            // also launch a few big ones at the beginning
+            setTimeout(() => {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        createExplosion(width * 0.3 + Math.random() * width * 0.4, height * 0.3 + Math.random() * height * 0.3);
+                    }, i * 200);
+                }
+            }, 200);
+
+            // ----- interactive bonus: click anywhere to add more fireworks -----
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                const mouseY = (e.clientY - rect.top) * scaleY;
+                // create multiple bursts at click position
+                createExplosion(mouseX, mouseY);
+                createExplosion(mouseX - 20, mouseY - 30);
+                createExplosion(mouseX + 30, mouseY + 20);
+            });
+
+            // also allow clicking on card (card is above canvas but canvas captures click? 
+            // because canvas has pointer-events: none, clicks pass to card. But we want click anywhere on page.
+            // better to attach to window or document.
+            document.addEventListener('click', (e) => {
+                // but we need coordinates relative to canvas. Use e.clientX, e.clientY directly because canvas is full-screen.
+                const x = e.clientX;
+                const y = e.clientY;
+                // add a cluster of fireworks
+                createExplosion(x, y);
+                createExplosion(x - 40, y - 40);
+                createExplosion(x + 30, y + 20);
+            });
+
+            // extra: touch support for mobile
+            document.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    const x = touch.clientX;
+                    const y = touch.clientY;
+                    createExplosion(x, y);
+                    createExplosion(x - 30, y - 30);
+                    createExplosion(x + 30, y + 20);
+                }
+            }, { passive: true });
+
+            // small tweak: clear interval if page becomes hidden? not necessary, but we can keep.
+            // optional: slow down interval if tab not active (browser does that automatically)
+
+            // --- extra sparkle: adjust interval if window loses focus? not needed.
+
+            // make sure canvas is always sharp after resize
+            window.addEventListener('resize', () => {
+                // nothing else needed, resize already called
+            });
+
+        })();
+    </script>
+
+    <!-- tiny extra style for any older browsers -->
+    <noscript>
+        <style>.birthday-card { background: #ffe8f0; }</style>
+    </noscript>
+
+</body>
+</html>
